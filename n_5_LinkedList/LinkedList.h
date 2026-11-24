@@ -19,6 +19,8 @@ public:
 
     uint32_t getListSize() const;
     void swap(LinkedList& other) noexcept;
+    bool isEmpty() const;
+    void clear();
     void input();
     void output() const;
 
@@ -26,6 +28,9 @@ public:
     ListNode* getTail() const;
 
     ListNode* find(const ItemType& key) const;
+    ItemType findMin() const;
+    ItemType findMax() const;
+    void sort();
 
     void addToHead(const ItemType& data);
     void addToTail(const ItemType& data);
@@ -42,6 +47,9 @@ public:
 
     bool operator==(const LinkedList& other) const;
     bool operator!=(const LinkedList& other) const;
+
+    LinkedList& operator+=(const LinkedList& other);
+    LinkedList operator+(const LinkedList& other) const;
 
 private:
     void clearInternal();

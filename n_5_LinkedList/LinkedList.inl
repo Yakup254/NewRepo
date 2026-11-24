@@ -62,6 +62,21 @@ void LinkedList<ItemType>::swap(LinkedList& other) noexcept
 }
 
 template<typename ItemType>
+bool LinkedList<ItemType>::isEmpty() const
+{
+    return size_ == 0;
+}
+
+template<typename ItemType>
+void LinkedList<ItemType>::clear()
+{
+    while (head_ != nullptr)
+    {
+        removeHead();
+    }
+}
+
+template<typename ItemType>
 void LinkedList<ItemType>::input()
 {
     uint32_t count = 0;
@@ -123,6 +138,50 @@ typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::find(const ItemTy
         current = current->getLinkToNext();
     }
     return nullptr;
+}
+
+template<typename ItemType>
+ItemType LinkedList<ItemType>::findMin() const
+{
+    assert(!isEmpty() && "Cannot find minimum in an empty list.");
+    ItemType minVal = head_->getData();
+    ListNode* current = head_->getLinkToNext();
+
+    while (current != nullptr)
+    {
+        if (current->getData() < minVal)
+        {
+            minVal = current->getData();
+        }
+        current = current->getLinkToNext();
+    }
+    return minVal;
+}
+
+template<typename ItemType>
+ItemType LinkedList<ItemType>::findMax() const
+{
+    assert(!isEmpty() && "Cannot find maximum in an empty list.");
+    ItemType maxVal = head_->getData();
+    ListNode* current = head_->getLinkToNext();
+
+    while (current != nullptr)
+    {
+        if (current->getData() > maxVal)
+        {
+            maxVal = current->getData();
+        }
+        current = current->getLinkToNext();
+    }
+    return maxVal;
+}
+template<typename ItemType>
+void LinkedList<ItemType>::sort()
+{
+    if (size_ < 2)
+    {
+        return;
+    }
 }
 
 template<typename ItemType>
@@ -356,6 +415,27 @@ bool LinkedList<ItemType>::operator!=(const LinkedList& other) const
     return !(*this == other);
 }
 
+template<typename ItemType>
+LinkedList<ItemType>& LinkedList<ItemType>::operator+=(const LinkedList& other)
+{
+    LinkedList copy(other);
+    ListNode* current = copy.head_;
+    while (current != nullptr)
+    {
+        addToTail(current->getData());
+        current = current->getLinkToNext();
+    }
+    return *this;
+}
+
+template<typename ItemType>
+LinkedList<ItemType> LinkedList<ItemType>::operator+(const LinkedList& other) const
+{
+    LinkedList result(*this);
+    result += other;
+    return result;
+}
+
 
 template<typename ItemType>
 LinkedList<ItemType>::ListNode::ListNode(const ItemType& data, ListNode* const next, ListNode* const prev)
@@ -364,45 +444,45 @@ LinkedList<ItemType>::ListNode::ListNode(const ItemType& data, ListNode* const n
 }
 
 template<typename ItemType>
-ItemType& LinkedList<ItemType>::ListNode::getDataRef() 
-{ 
-    return data_; 
+ItemType& LinkedList<ItemType>::ListNode::getDataRef()
+{
+    return data_;
 }
 
 template<typename ItemType>
-ItemType LinkedList<ItemType>::ListNode::getData() const 
-{ 
-    return data_; 
+ItemType LinkedList<ItemType>::ListNode::getData() const
+{
+    return data_;
 }
 
 template<typename ItemType>
-void LinkedList<ItemType>::ListNode::setData(const ItemType& data) 
-{ 
-    data_ = data; 
+void LinkedList<ItemType>::ListNode::setData(const ItemType& data)
+{
+    data_ = data;
 }
 
 template<typename ItemType>
-typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::ListNode::getLinkToNext() const 
-{ 
-    return next_; 
+typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::ListNode::getLinkToNext() const
+{
+    return next_;
 }
 
 template<typename ItemType>
-void LinkedList<ItemType>::ListNode::setLinkToNext(ListNode* const next) 
-{ 
-    next_ = next; 
+void LinkedList<ItemType>::ListNode::setLinkToNext(ListNode* const next)
+{
+    next_ = next;
 }
 
 template<typename ItemType>
-typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::ListNode::getLinkToPrev() const 
-{ 
-    return prev_; 
+typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::ListNode::getLinkToPrev() const
+{
+    return prev_;
 }
 
 template<typename ItemType>
-void LinkedList<ItemType>::ListNode::setLinkToPrev(ListNode* const prev) 
-{ 
-    prev_ = prev; 
+void LinkedList<ItemType>::ListNode::setLinkToPrev(ListNode* const prev)
+{
+    prev_ = prev;
 }
 
 template<typename ItemType>
