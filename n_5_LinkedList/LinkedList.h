@@ -9,6 +9,8 @@ class LinkedList
 {
 public:
     class ListNode;
+    class iterator;
+    class const_iterator;
 
     LinkedList() = default;
     LinkedList(const ItemType* arrayData, const uint32_t arrayLength);
@@ -36,11 +38,14 @@ public:
     void addToTail(const ItemType& data);
     void insertAt(const uint32_t index, const ItemType& data);
     void insertAfterKey(const ItemType& key, const ItemType& data);
+    iterator insert(const_iterator pos, const ItemType& data);
 
     void removeHead();
     void removeTail();
     void removeAt(const uint32_t index);
     bool removeByKey(const ItemType& key);
+    iterator erase(const_iterator pos);
+    iterator erase(const_iterator first, const_iterator last);
 
     ItemType& operator[](const uint32_t index);
     const ItemType& operator[](const uint32_t index) const;
@@ -50,6 +55,13 @@ public:
 
     LinkedList& operator+=(const LinkedList& other);
     LinkedList operator+(const LinkedList& other) const;
+
+    iterator begin();
+    iterator end();
+    const_iterator begin() const;
+    const_iterator end() const;
+    const_iterator cbegin() const;
+    const_iterator cend() const;
 
 private:
     void clearInternal();
@@ -81,6 +93,59 @@ private:
     ItemType data_ = ItemType();
     ListNode* next_ = nullptr;
     ListNode* prev_ = nullptr;
+};
+
+
+template<typename ItemType>
+class LinkedList<ItemType>::iterator
+{
+public:
+    iterator() = default;
+    iterator(ListNode* node, const LinkedList<ItemType>* list);
+
+    bool operator==(const iterator& other) const;
+    bool operator!=(const iterator& other) const;
+
+    iterator& operator++();
+    iterator operator++(int);
+    iterator& operator--();
+    iterator operator--(int);
+
+    ItemType& operator*();
+    ItemType* operator->();
+
+    ListNode* getNode() const;
+    const LinkedList<ItemType>* getList() const;
+
+private:
+    ListNode* currentNode_ = nullptr;
+    const LinkedList<ItemType>* list_ = nullptr;
+};
+
+template<typename ItemType>
+class LinkedList<ItemType>::const_iterator
+{
+public:
+    const_iterator() = default;
+    const_iterator(const ListNode* node, const LinkedList<ItemType>* list);
+    const_iterator(const iterator& other);
+
+    bool operator==(const const_iterator& other) const;
+    bool operator!=(const const_iterator& other) const;
+
+    const_iterator& operator++();
+    const_iterator operator++(int);
+    const_iterator& operator--();
+    const_iterator operator--(int);
+
+    const ItemType& operator*() const;
+    const ItemType* operator->() const;
+
+    const ListNode* getNode() const;
+
+private:
+    const ListNode* currentNode_ = nullptr;
+    const LinkedList<ItemType>* list_ = nullptr;
 };
 
 template<typename ItemType>

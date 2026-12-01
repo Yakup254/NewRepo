@@ -266,6 +266,32 @@ void LinkedList<ItemType>::insertAfterKey(const ItemType& key, const ItemType& d
 }
 
 template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::insert(const_iterator pos, const ItemType& data)
+{
+    const ListNode* targetConst = pos.getNode();
+    if (targetConst == head_)
+    {
+        addToHead(data);
+        return iterator(head_, this);
+    }
+    if (targetConst == nullptr)
+    {
+        addToTail(data);
+        return iterator(tail_, this);
+    }
+
+    ListNode* target = const_cast<ListNode*>(targetConst);
+    ListNode* prevNode = target->getLinkToPrev();
+    ListNode* newNode = new ListNode(data, target, prevNode);
+
+    prevNode->setLinkToNext(newNode);
+    target->setLinkToPrev(newNode);
+    ++size_;
+
+    return iterator(newNode, this);
+}
+
+template<typename ItemType>
 void LinkedList<ItemType>::removeHead()
 {
     if (head_ == nullptr)
@@ -365,6 +391,46 @@ bool LinkedList<ItemType>::removeByKey(const ItemType& key)
 }
 
 template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::erase(const_iterator pos)
+{
+    const ListNode* targetConst = pos.getNode();
+    assert(targetConst != nullptr && "Cannot erase end() iterator.");
+
+    ListNode* target = const_cast<ListNode*>(targetConst);
+    ListNode* nextNode = target->getLinkToNext();
+
+    if (target == head_)
+    {
+        removeHead();
+        return iterator(nextNode, this);
+    }
+    if (target == tail_)
+    {
+        removeTail();
+        return iterator(nullptr, this);
+    }
+
+    ListNode* prevNode = target->getLinkToPrev();
+    prevNode->setLinkToNext(nextNode);
+    nextNode->setLinkToPrev(prevNode);
+    delete target;
+    --size_;
+
+    return iterator(nextNode, this);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::erase(const_iterator first, const_iterator last)
+{
+    const_iterator current = first;
+    while (current != last)
+    {
+        current = erase(current);
+    }
+    return iterator(const_cast<ListNode*>(last.getNode()), this);
+}
+
+template<typename ItemType>
 ItemType& LinkedList<ItemType>::operator[](const uint32_t index)
 {
     assert(index < size_ && "Index is out of range.");
@@ -436,6 +502,41 @@ LinkedList<ItemType> LinkedList<ItemType>::operator+(const LinkedList& other) co
     return result;
 }
 
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::begin()
+{
+    return iterator(head_, this);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::end()
+{
+    return iterator(nullptr, this);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator LinkedList<ItemType>::begin() const
+{
+    return const_iterator(head_, this);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator LinkedList<ItemType>::end() const
+{
+    return const_iterator(nullptr, this);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator LinkedList<ItemType>::cbegin() const
+{
+    return const_iterator(head_, this);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator LinkedList<ItemType>::cend() const
+{
+    return const_iterator(nullptr, this);
+}
 
 template<typename ItemType>
 LinkedList<ItemType>::ListNode::ListNode(const ItemType& data, ListNode* const next, ListNode* const prev)
@@ -484,6 +585,181 @@ void LinkedList<ItemType>::ListNode::setLinkToPrev(ListNode* const prev)
 {
     prev_ = prev;
 }
+
+template<typename ItemType>
+LinkedList<ItemType>::iterator::iterator(ListNode* node, const LinkedList<ItemType>* list)
+    : currentNode_(node), list_(list)
+{
+}
+
+template<typename ItemType>
+bool LinkedList<ItemType>::iterator::operator==(const iterator& other) const
+{
+    return currentNode_ == other.currentNode_ && list_ == other.list_;
+}
+
+template<typename ItemType>
+bool LinkedList<ItemType>::iterator::operator!=(const iterator& other) const
+{
+    return !(*this == other);
+}
+
+// Шаг вперёд (++it): сразу переходим к следующему узлу
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator& LinkedList<ItemType>::iterator::operator++()
+{
+    assert(currentNode_ != nullptr && "Cannot increment end() iterator.");
+    currentNode_ = currentNode_->getLinkToNext();
+    return *this;
+}
+
+// Шаг вперёд (it++): запоминаем старую позицию, шагаем, возвращаем старую
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::iterator::operator++(int)
+{
+    iterator temp(*this);
+    ++(*this);
+    return temp;
+}
+
+// Шаг назад (--it): если стоим на end() (nullptr), переходим на хвост списка
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator& LinkedList<ItemType>::iterator::operator--()
+{
+    if (currentNode_ == nullptr)
+    {
+        assert(list_ != nullptr && list_->getTail() != nullptr && "Cannot decrement end() of empty list.");
+        currentNode_ = list_->getTail();
+    }
+    else
+    {
+        assert(currentNode_->getLinkToPrev() != nullptr && "Cannot decrement begin() iterator.");
+        currentNode_ = currentNode_->getLinkToPrev();
+    }
+    return *this;
+}
+
+// Шаг назад (it--)
+template<typename ItemType>
+typename LinkedList<ItemType>::iterator LinkedList<ItemType>::iterator::operator--(int)
+{
+    iterator temp(*this);
+    --(*this);
+    return temp;
+}
+
+// Разыменование (*it): получаем доступ к данным узла
+template<typename ItemType>
+ItemType& LinkedList<ItemType>::iterator::operator*()
+{
+    assert(currentNode_ != nullptr && "Dereferencing end() iterator.");
+    return currentNode_->getDataRef();
+}
+
+// Доступ к полям объекта (it->)
+template<typename ItemType>
+ItemType* LinkedList<ItemType>::iterator::operator->()
+{
+    assert(currentNode_ != nullptr && "Dereferencing end() iterator.");
+    return &currentNode_->getDataRef();
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::iterator::getNode() const
+{
+    return currentNode_;
+}
+
+template<typename ItemType>
+const LinkedList<ItemType>* LinkedList<ItemType>::iterator::getList() const
+{
+    return list_;
+}
+
+template<typename ItemType>
+LinkedList<ItemType>::const_iterator::const_iterator(const ListNode* node, const LinkedList<ItemType>* list)
+    : currentNode_(node), list_(list)
+{
+}
+
+template<typename ItemType>
+LinkedList<ItemType>::const_iterator::const_iterator(const iterator& other)
+    : currentNode_(other.getNode()), list_(other.getList())
+{
+}
+
+template<typename ItemType>
+bool LinkedList<ItemType>::const_iterator::operator==(const const_iterator& other) const
+{
+    return currentNode_ == other.currentNode_ && list_ == other.list_;
+}
+
+template<typename ItemType>
+bool LinkedList<ItemType>::const_iterator::operator!=(const const_iterator& other) const
+{
+    return !(*this == other);
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator& LinkedList<ItemType>::const_iterator::operator++()
+{
+    assert(currentNode_ != nullptr && "Cannot increment end() const_iterator.");
+    currentNode_ = currentNode_->getLinkToNext();
+    return *this;
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator LinkedList<ItemType>::const_iterator::operator++(int)
+{
+    const_iterator temp(*this);
+    ++(*this);
+    return temp;
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator& LinkedList<ItemType>::const_iterator::operator--()
+{
+    if (currentNode_ == nullptr)
+    {
+        assert(list_ != nullptr && list_->getTail() != nullptr && "Cannot decrement end() of empty list.");
+        currentNode_ = list_->getTail();
+    }
+    else
+    {
+        assert(currentNode_->getLinkToPrev() != nullptr && "Cannot decrement begin() const_iterator.");
+        currentNode_ = currentNode_->getLinkToPrev();
+    }
+    return *this;
+}
+
+template<typename ItemType>
+typename LinkedList<ItemType>::const_iterator LinkedList<ItemType>::const_iterator::operator--(int)
+{
+    const_iterator temp(*this);
+    --(*this);
+    return temp;
+}
+
+template<typename ItemType>
+const ItemType& LinkedList<ItemType>::const_iterator::operator*() const
+{
+    assert(currentNode_ != nullptr && "Dereferencing end() const_iterator.");
+    return currentNode_->getData();
+}
+
+template<typename ItemType>
+const ItemType* LinkedList<ItemType>::const_iterator::operator->() const
+{
+    assert(currentNode_ != nullptr && "Dereferencing end() const_iterator.");
+    return &currentNode_->getData();
+}
+
+template<typename ItemType>
+const typename LinkedList<ItemType>::ListNode* LinkedList<ItemType>::const_iterator::getNode() const
+{
+    return currentNode_;
+}
+
 
 template<typename ItemType>
 std::ostream& operator<<(std::ostream& outputStream, const LinkedList<ItemType>& list)

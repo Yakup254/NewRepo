@@ -2,6 +2,16 @@
 
 #include "LinkedList.h"
 
+void printConstList(const LinkedList<int>& constList)
+{
+    std::cout << "Const list iteration (range-for): ";
+    for (const int& item : constList)
+    {
+        std::cout << item << " ";
+    }
+    std::cout << std::endl;
+}
+
 int main()
 {
     int arr[] = { 10, 20, 30, 40 };
@@ -40,6 +50,26 @@ int main()
 
     LinkedList<int> list5 = list3 + list4;
     std::cout << "(list1 + list2): " << list5 << std::endl;
+
+    LinkedList<int>::iterator it = list5.begin();
+    ++it;
+    ++it;
+    list5.insert(it, 25);
+    std::cout << "After insert 25 before 10: " << list5 << std::endl;
+
+    LinkedList<int>::iterator eraseIt = list5.begin();
+    ++eraseIt;
+    list5.erase(eraseIt);
+    std::cout << "After erase second element: " << list5 << std::endl;
+
+    LinkedList<int>::iterator first = list5.begin();
+    ++first;
+    LinkedList<int>::iterator last = list5.end();
+    --last; 
+    list5.erase(first, last);
+    std::cout << "After range erase [40 .. 70): " << list5 << std::endl;
+
+    printConstList(list5);
 
     list5.clear();
     std::cout << "After clear, isEmpty: " << (list5.isEmpty() ? "true" : "false") << std::endl;
