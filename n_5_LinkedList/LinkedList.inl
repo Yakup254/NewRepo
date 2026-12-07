@@ -182,6 +182,23 @@ void LinkedList<ItemType>::sort()
     {
         return;
     }
+
+    bool swapped = true;
+    while (swapped)
+    {
+        swapped = false;
+        ListNode* current = head_;
+        while (current->getLinkToNext() != nullptr)
+        {
+            ListNode* nextNode = current->getLinkToNext();
+            if (nextNode->getDataRef() < current->getDataRef())
+            {
+                std::swap(current->getDataRef(), nextNode->getDataRef());
+                swapped = true;
+            }
+            current = nextNode;
+        }
+    }
 }
 
 template<typename ItemType>
@@ -451,7 +468,7 @@ const ItemType& LinkedList<ItemType>::operator[](const uint32_t index) const
     {
         current = current->getLinkToNext();
     }
-    return current->getData();
+    return current->getDataRef();
 }
 
 template<typename ItemType>
@@ -546,6 +563,12 @@ LinkedList<ItemType>::ListNode::ListNode(const ItemType& data, ListNode* const n
 
 template<typename ItemType>
 ItemType& LinkedList<ItemType>::ListNode::getDataRef()
+{
+    return data_;
+}
+
+template<typename ItemType>
+const ItemType& LinkedList<ItemType>::ListNode::getDataRef() const
 {
     return data_;
 }
@@ -744,14 +767,14 @@ template<typename ItemType>
 const ItemType& LinkedList<ItemType>::const_iterator::operator*() const
 {
     assert(currentNode_ != nullptr && "Dereferencing end() const_iterator.");
-    return currentNode_->getData();
+    return currentNode_->getDataRef();
 }
 
 template<typename ItemType>
 const ItemType* LinkedList<ItemType>::const_iterator::operator->() const
 {
     assert(currentNode_ != nullptr && "Dereferencing end() const_iterator.");
-    return &currentNode_->getData();
+    return &currentNode_->getDataRef();
 }
 
 template<typename ItemType>

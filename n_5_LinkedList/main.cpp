@@ -34,14 +34,19 @@ int main()
     list1.removeAt(1);
     std::cout << "removeAt 1: " << list1 << std::endl;
     list1.removeByKey(35);
-    std::cout << "After removeByKey 35: " << list1 << std::endl;
+    std::cout << "After removeByKey 35 : " << list1 << std::endl;
 
     LinkedList<int> list2 = list1;
     std::cout << "list1 != list2: " << (list1 != list2 ? "true" : "false") << std::endl;
 
+    LinkedList<int> assignedList;
+    assignedList = list1;
+    std::cout << "assignedList: " << assignedList << std::endl;
+
     int arr1[] = { 40, 10, 50, 20, 30 };
     LinkedList<int> list3(arr1, 5);
     std::cout << "Min: " << list3.findMin() << ", Max: " << list3.findMax() << std::endl;
+
     list3.sort();
     std::cout << "Sorted list3: " << list3 << std::endl;
 
@@ -49,25 +54,7 @@ int main()
     LinkedList<int> list4(arr2, 2);
 
     LinkedList<int> list5 = list3 + list4;
-    std::cout << "(list1 + list2): " << list5 << std::endl;
-
-    LinkedList<int>::iterator it = list5.begin();
-    ++it;
-    ++it;
-    list5.insert(it, 25);
-    std::cout << "After insert 25 before 10: " << list5 << std::endl;
-
-    LinkedList<int>::iterator eraseIt = list5.begin();
-    ++eraseIt;
-    list5.erase(eraseIt);
-    std::cout << "After erase second element: " << list5 << std::endl;
-
-    LinkedList<int>::iterator first = list5.begin();
-    ++first;
-    LinkedList<int>::iterator last = list5.end();
-    --last; 
-    list5.erase(first, last);
-    std::cout << "After range erase [40 .. 70): " << list5 << std::endl;
+    std::cout << "list3 + list4: " << list5 << std::endl;
 
     printConstList(list5);
 

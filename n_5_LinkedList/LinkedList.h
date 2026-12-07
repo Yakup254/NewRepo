@@ -80,6 +80,7 @@ public:
     ~ListNode() = default;
 
     ItemType& getDataRef();
+    const ItemType& getDataRef() const;
     ItemType getData() const;
     void setData(const ItemType& data);
 
