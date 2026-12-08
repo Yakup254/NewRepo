@@ -501,8 +501,7 @@ bool LinkedList<ItemType>::operator!=(const LinkedList& other) const
 template<typename ItemType>
 LinkedList<ItemType>& LinkedList<ItemType>::operator+=(const LinkedList& other)
 {
-    LinkedList copy(other);
-    ListNode* current = copy.head_;
+    ListNode* current = other.head_;
     while (current != nullptr)
     {
         addToTail(current->getData());
