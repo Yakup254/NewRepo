@@ -61,6 +61,16 @@ int main()
     list5.clear();
     std::cout << "After clear, isEmpty: " << (list5.isEmpty() ? "true" : "false") << std::endl;
 
+    LinkedList<int> list7;
+    list7.input();
+    list7.output();
+
+    LinkedList<int> list8;
+    std::cout << "Enter list8 elements:" << std::endl;
+    std::cin >> list8;               
+    std::cout << "List8: " << list8 << std::endl;
+
+
 
     return 0;
 }
