@@ -417,13 +417,13 @@ BooleanVector::BitReference& BooleanVector::BitReference::operator=(const BitRef
 BooleanVector::BitReference& BooleanVector::BitReference::operator&=(const bool val)
 {
     bool current = *this;
-    return *this = (current & val);
+    return *this = (current && val);
 }
 
 BooleanVector::BitReference& BooleanVector::BitReference::operator|=(const bool val)
 {
     bool current = *this;
-    return *this = (current | val);
+    return *this = (current || val);
 }
 
 BooleanVector::BitReference& BooleanVector::BitReference::operator^=(const bool val)

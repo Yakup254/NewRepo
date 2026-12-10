@@ -25,20 +25,29 @@ public:
     bool contains(const char symbol) const;
     uint32_t getCardinality() const;
 
+    char findMin() const;
+    char findMax() const;
+
     bool operator==(const CharacterSet& other) const;
     bool operator!=(const CharacterSet& other) const;
 
     CharacterSet operator|(const CharacterSet& other) const;
+    CharacterSet& operator|=(const CharacterSet& other);
 
     CharacterSet operator&(const CharacterSet& other) const;
+    CharacterSet& operator&=(const CharacterSet& other);
 
     CharacterSet operator/(const CharacterSet& other) const;
+    CharacterSet& operator/=(const CharacterSet& other);
 
     CharacterSet operator~() const;
 
     CharacterSet operator+(const char symbol) const;
+    CharacterSet& operator+=(const char symbol);
 
     CharacterSet operator-(const char symbol) const;
+    CharacterSet& operator-=(const char symbol);
+
 
 private:
     static const uint32_t NUM_CHARS = 256;
