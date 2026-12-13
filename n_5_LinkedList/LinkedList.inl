@@ -8,7 +8,7 @@ LinkedList<ItemType>::LinkedList(const ItemType* arrayData, const uint32_t array
     {
         addToTail(arrayData[i]);
     }
-}
+} 
 
 template<typename ItemType>
 LinkedList<ItemType>::LinkedList(const LinkedList& other)
