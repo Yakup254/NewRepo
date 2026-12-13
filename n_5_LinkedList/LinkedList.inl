@@ -1,6 +1,6 @@
 #pragma once
 
-template<typename ItemType
+template<typename ItemType>
 LinkedList<ItemType>::LinkedList(const ItemType* arrayData, const uint32_t arrayLength)
 {
     assert((arrayData != nullptr || arrayLength == 0) && "Null array pointer.");
